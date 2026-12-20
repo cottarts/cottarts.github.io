@@ -27,6 +27,13 @@ main[data-page] .grid figure:has(>img)>p~p{grid-column:2}
 @media(max-width:1024px){
  main[data-page] .grid figure:has(>img)>p{font-size:clamp(17px,2.2vw,21px)!important}
  main[data-page] section :is(img,video,iframe){max-width:100%!important;height:auto!important}
+ main[data-page] section :is(.grid a>div,.reels>a)>img{width:100%!important;height:100%!important;object-fit:cover}
+ main[data-page="home"] .grid:has(>a){max-width:820px;margin-inline:auto}
+}
+@media(max-width:740px){
+ main[data-page="home"] .grid:has(>a){max-width:440px}
+}
+@media(max-width:1024px){
  main[data-page] section :is(p,article,h2,h3){max-width:100%!important;overflow-wrap:anywhere}
 }
 @media(max-width:740px){
