@@ -13,3 +13,6 @@ Open `index.html` in any browser. No build step or dependencies are required (Go
 
 ## Editing
 All styling and markup live in `index.html`. Replace the reel links, descriptions and placeholder project visuals with your own images when ready.
+
+## SEO maintenance
+The public routes share the same application markup but have individual static titles, descriptions, canonical URLs, social metadata and JSON-LD. `seo.js` synchronizes these fields when the existing router changes pages. When adding or renaming a route, update its static HTML head, the SEO registry in `seo.js`, and `sitemap.xml` together. Only include publicly indexable routes. The unreleased project and legacy preview/archive pages are intentionally marked `noindex, follow`.
