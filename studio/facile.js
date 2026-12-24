@@ -1,6 +1,7 @@
 /* Studio facile. S'appuie sur les fonctions de Studio (editor, style, setMedia, addSection…). */
 (()=>{
 const ICONS={
+ briefcase:'M3 7h18v13H3zM8 7V4h8v3M3 12l9 2 9-2M12 12v4',
  tools:'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',shape:'M4 14h7v7H4zM17.5 21a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2l5 8H7z',heart:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',star:'M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z',mail:'M3 6h18v13H3zM3 7l9 7 9-7',save:'M12 4v12M7 11l5 5 5-5M4 20h16',cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',camera:'M4 7h4l2-3h4l2 3h4v12H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7',film:'M3 5h18v14H3zM8 5v14M16 5v14M3 12h18',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',pause:'M8 5v14M16 5v14',check:'M4 12l5 6L20 6',
  plus:'M12 5v14M5 12h14',pages:'M6 3h9l4 4v14H6zM15 3v4h4',media:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 9h.01',text:'M5 6V4h14v2M12 4v16M9 20h6',more:'M5 12h.01M12 12h.01M19 12h.01',
  close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',left:'M19 12H5M11 6l-6 6 6 6',right:'M5 12h14M13 6l6 6-6 6',copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
@@ -26,7 +27,7 @@ function toast(msg,action,fn){
 }
 window.note=toast
 const undo=()=>{stopWriting(true);editor.UndoManager.undo();afterUndo()},redo=()=>{stopWriting(true);editor.UndoManager.redo();afterUndo()}
-function afterUndo(){setTimeout(()=>{if(!pageFor(current))showPage('home');refreshCanvasLanguage();prepareCanvas();drawBar();if(openTab==='pages')drawPages();if(openTab==='tools')drawTools()},30)}
+function afterUndo(){setTimeout(()=>{if(!pageFor(current))showPage('home');refreshCanvasLanguage();prepareCanvas();drawBar();if(openTab==='pages')drawPages();if(openTab==='tools')drawTools();if(openTab==='jobs')drawJobs()},30)}
 
 /* ---------- Structure de l'ecran ---------- */
 const head=document.querySelector('.header'),startSide=make('div','fc-side'),mid=make('div','fc-side'),end=make('div','fc-side end')
@@ -43,7 +44,7 @@ end.append($('canvas-lang'),$('status'),$('undo'),$('redo'),$('preview-toggle'),
 head.replaceChildren(startSide,mid,end)
 
 const rail=make('nav','fc-rail');rail.setAttribute('aria-label','Outils')
-const TABS={add:['plus','Ajouter'],pages:['pages','Pages'],media:['media','Médias'],texts:['text','Textes'],tools:['tools','Logiciels'],more:['more','Plus']}
+const TABS={add:['plus','Ajouter'],pages:['pages','Pages'],media:['media','Médias'],texts:['text','Textes'],jobs:['briefcase','Expériences'],tools:['tools','Logiciels'],more:['more','Plus']}
 for(const [id,[i,label]] of Object.entries(TABS)){const b=make('button',id==='more'?'fc-end':'',ico(i)+label);b.dataset.tab=id;b.onclick=()=>{insertAt=null;replacing=null;mediaKind='all';toggleTab(id)};rail.append(b)}
 work.prepend(rail)
 const fly=make('section','fc-fly');fly.hidden=true
@@ -66,6 +67,7 @@ let current='home',pageSheet
 const pageIds=()=>editor.getWrapper().components().models.map(c=>c.getAttributes()['data-page']).filter(Boolean)
 function pageLabel(id){if(id==='home')return 'Accueil';if(id==='lab')return 'Lab';return pageFor(id)?.getEl()?.querySelector('h2')?.textContent.trim()||id.replace('p/','')}
 function applyPage(){
+ jobSheet()
  const doc=canvasDoc();if(!doc?.head)return
  let s=doc.getElementById('fc-page');if(!s){s=doc.createElement('style');s.id='fc-page';doc.head.append(s)}
  s.textContent=pageFor(current)?'main[data-page]:not([data-page="'+CSS.escape(current).replace('\\/','/')+'"]),body dialog{display:none!important}[data-fc-write]{outline:none;cursor:text;white-space:pre-wrap;user-select:text!important;-webkit-user-select:text!important;pointer-events:auto!important;min-width:1ch}.ct-tools{cursor:pointer;border-radius:12px}.ct-tools:hover{outline:2px dashed #d9ba9e;outline-offset:7px}.ct-tools *,.ct-message :is(input,textarea){pointer-events:none}':''
@@ -146,7 +148,7 @@ function toggleTab(id){if(openTab===id&&!insertAt&&!replacing)return closeTab();
 function showTab(id){
  stopWriting(true);closePop();putBack();clearTimeout(mediaTimer);openTab=id;fly.hidden=false;flyBody.scrollTop=0;flyBody.replaceChildren();flyTitle.textContent=TABS[id][1]
  rail.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))
- ;({add:drawAdd,pages:drawPages,media:drawMediaTab,texts:drawTexts,tools:drawTools,more:drawMore})[id]()
+ ;({add:drawAdd,pages:drawPages,media:drawMediaTab,texts:drawTexts,jobs:drawJobs,tools:drawTools,more:drawMore})[id]()
 }
 function drawTexts(){$('texts-pane').classList.remove('hide');flyBody.append(make('p','fc-hint','Tous les textes du site. Clique sur un texte pour y aller.'),$('texts-pane'));listTexts();$('find-text').focus()}
 function drawMore(){
@@ -603,6 +605,158 @@ function known(){
  for(const id of pageIds())softwareNames(pageFor(id).getAttributes()['data-tools']).forEach(add)
  return [...all.values()].sort((a,b)=>a.localeCompare(b))
 }
+/* Expériences : les lignes du portfolio restent la seule source des données. */
+const jobCSS=`
+#about .cv-studio>.cv-logo{display:block;width:auto!important;max-width:min(100%,150px)!important;height:auto!important;max-height:54px!important;object-fit:contain!important;object-position:left center!important;border-radius:0!important;margin:0 0 15px}
+#about .cv-row p{white-space:pre-line;overflow-wrap:anywhere}
+#about .cv-studio{min-width:0;overflow-wrap:anywhere}
+`
+const jobStyle=make('style')
+jobStyle.textContent=`
+.fc-rail{overflow-y:auto;scrollbar-width:thin}
+.fc-rail [data-tab="jobs"]{font-size:11px;padding-inline:0;letter-spacing:-.4px}
+.fc-job{display:flex;align-items:center;gap:3px;padding:10px 0;border-bottom:1px solid var(--border)}
+.fc-job>button{padding:7px;flex-shrink:0}
+.fc-job .fc-job-main{display:flex;align-items:center;gap:10px;text-align:left;justify-content:start;padding:7px 3px;flex:1;min-width:0;background:transparent;border:0}
+.fc-job-main:hover strong{color:var(--accent)}
+.fc-job-main span{display:grid;min-width:0;gap:3px}
+.fc-job-main :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-job-main small,.fc-exp small{color:var(--muted)}
+.fc-job-main :is(img,i){width:40px;height:40px;flex:none;object-fit:contain;border-radius:7px;display:grid;place-items:center;background:#17181b;color:var(--accent);font-style:normal}
+dialog.fc-exp{width:min(610px,94vw);max-height:92dvh;overflow:auto;padding:22px}
+.fc-exp form{display:grid;gap:15px}
+.fc-exp h2{margin:0;font-size:19px}
+.fc-exp label{display:grid;gap:5px;min-width:0;color:var(--fg)}
+.fc-exp :is(input:not([type=file]),textarea){background:#17181b;color:white;border:1px solid var(--border);border-radius:8px;padding:10px;width:100%;font:inherit;min-width:0}
+.fc-exp textarea{resize:vertical;min-height:110px}
+.fc-exp .job-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fc-exp .job-logo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed #676872;padding:12px;border-radius:10px}
+.fc-exp .job-logo img{width:80px;height:48px;object-fit:contain;background:#101110;border-radius:6px}
+.fc-exp .job-actions{display:flex;gap:10px;justify-content:flex-end}
+.fc-exp .job-error{color:#ffb6a8}
+.fc-exp .job-error:empty{display:none}
+@media(max-width:570px){.fc-exp .job-grid{grid-template-columns:1fr}}
+`
+document.head.append(jobStyle)
+function jobSheet(){
+ const doc=canvasDoc()
+ if(!doc||doc.getElementById('fc-jobs-css'))return
+ const sheet=doc.createElement('style');sheet.id='fc-jobs-css';sheet.textContent=jobCSS;doc.head.append(sheet)
+}
+const jobGroup=()=>pageFor('home')?.find('.cv-work')[0]
+function jobData(c){
+ const fr=x=>x?directText(x).map(fieldText).join(''):''
+ const both=x=>[fr(x),x?.getAttributes()['data-en-0']||englishOf(fr(x))]
+ const small=c.find('small')[0]
+ const meta=both(small).map((text,i)=>{
+  const val=text||'',split=Number(small?.getAttributes()['data-role-'+i])
+  if(split===0)return ['',val]
+  if(val.length===split)return [val,'']
+  if(val.slice(split,split+3)===' · ')return [val.slice(0,split),val.slice(split+3)]
+  return val.split(/\s+·\s+/)
+ })
+ return {name:fr(c.find('h4')[0]),role:meta.map(a=>a[0]),dates:meta.map(a=>a.slice(1).join(' · ')),body:both(c.find('p')[0]),logo:c.find('.cv-logo')[0]?.getAttributes().src||''}
+}
+function jobRefresh(row){
+ editor.select(null);refreshCanvasLanguage();prepareCanvas();editor.refresh();queueSave();drawJobs()
+ row?.getEl()?.scrollIntoView({block:'center'})
+}
+function drawJobs(){
+ if(current!=='home')showPage('home')
+ const group=jobGroup()
+ flyBody.replaceChildren()
+ if(!group)return flyBody.append(make('p','fc-hint','Section Expérience introuvable dans À propos.'))
+ const rows=group.find('.cv-row')
+ flyBody.append(btn('plus','Ajouter une expérience',()=>editJob(),{show:true,cls:'fc-wide primary'}),make('p','fc-hint','À propos · Clique sur une expérience pour la modifier.'))
+ rows.forEach((c,i)=>{
+  const data=jobData(c),row=make('div','fc-job')
+  const edit=btn(null,'Modifier '+data.name,()=>editJob(c),{cls:'fc-job-main'})
+  const pic=make(data.logo?'img':'i')
+  if(data.logo){pic.src=data.logo;pic.alt=''}else pic.textContent=data.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
+  edit.append(pic,make('span','', '<strong>'+esc(data.name)+'</strong><small>'+esc(data.dates[0]||data.role[0])+'</small>'))
+  const move=d=>{const dest=rows[i+d];place(c,group,dest.index()+(d>0?1:0));jobRefresh(c)}
+  const up=btn('up','Monter '+data.name,()=>move(-1)),down=btn('down','Descendre '+data.name,()=>move(1))
+  up.disabled=i===0;down.disabled=i===rows.length-1
+  row.append(edit,up,down,btn('trash','Retirer '+data.name,()=>{
+   if(!confirm('Retirer « '+data.name+' » des expériences ?'))return
+   c.remove();jobRefresh();toast('Expérience retirée.','Annuler',undo)
+  }))
+  flyBody.append(row)
+ })
+ group.getEl()?.scrollIntoView({block:'start'})
+}
+function editJob(row){
+ const data=row?jobData(row):{name:'',role:['',''],dates:['',''],body:['',''],logo:''}
+ const modal=make('dialog','fc-exp'),form=make('form')
+ modal.append(form);document.body.append(modal)
+ modal.onclose=()=>modal.remove()
+ form.innerHTML=`<h2>${row?'Modifier l’expérience':'Nouvelle expérience'}</h2>
+ <label>Studio ou entreprise<input name="studio" required maxlength="120" placeholder="Nom du studio"></label>
+ <div class="job-logo"><img alt="Aperçu du logo"><input type="file" hidden accept=".png,.jpg,.jpeg,.svg,.webp"><button type="button" class="job-pick">Importer un logo</button><button type="button" class="job-clear">Retirer</button><small>Dépose une image ici · PNG, SVG, WebP ou JPG</small></div>
+ <div class="job-error" role="alert"></div>
+ <small>La version anglaise reprend le français si tu la laisses vide.</small>
+ <div class="job-grid"></div>
+ <div class="job-actions"><button type="button">Annuler</button><button class="primary" type="submit">${row?'Enregistrer':'Ajouter en haut de la liste'}</button></div>`
+ const studio=form.elements.studio;studio.value=data.name
+ for(const [key,title,ex] of [['role','Poste ou contrat',['CG Generalist · Freelance','CG Generalist · Freelance']],['dates','Période',['Janv. 2026 – aujourd’hui','Jan 2026 – present']],['body','Missions',['Projets et contributions','Projects and contributions']]]){
+  for(const [i,l] of ['FR','EN'].entries()){
+   const lab=make('label'),field=make(key==='body'?'textarea':'input')
+   field.name=key+i;field.lang=l.toLowerCase();field.value=data[key][i];field.placeholder=ex[i]
+   lab.append(title+' · '+l,field);form.querySelector('.job-grid').append(lab)
+  }
+ }
+ const zone=form.querySelector('.job-logo'),pic=zone.querySelector('img'),file=zone.querySelector('input'),clear=zone.querySelector('.job-clear'),saveButton=form.querySelector('[type=submit]'),err=form.querySelector('.job-error')
+ const paint=()=>{pic.hidden=clear.hidden=!data.logo;if(data.logo)pic.src=data.logo;else pic.removeAttribute('src')}
+ paint()
+ async function upload(f){
+  if(!f||saveButton.disabled)return
+  saveButton.disabled=true;err.textContent=''
+  try{data.logo=await shrink(f,288);paint()}catch{err.textContent='Impossible de lire ce logo. Essaie un PNG ou un SVG.'}
+  finally{saveButton.disabled=false;file.value=''}
+ }
+ zone.querySelector('.job-pick').onclick=()=>file.click()
+ file.onchange=()=>upload(file.files[0])
+ zone.ondragover=e=>{e.preventDefault();e.stopPropagation()}
+ zone.ondrop=e=>{e.preventDefault();e.stopPropagation();upload(e.dataTransfer.files[0])}
+ clear.onclick=()=>{data.logo='';paint()}
+ form.querySelector('.job-actions button').onclick=()=>modal.close()
+ studio.oninput=()=>studio.setCustomValidity('')
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const name=studio.value.trim()
+  if(!name){studio.setCustomValidity('Indique le nom du studio.');studio.reportValidity();return}
+  if(saveButton.disabled)return
+  const get=(k,i)=>form.elements[k+i].value.trim()||form.elements[k+(1-i)].value.trim()
+  const meta=i=>[get('role',i),get('dates',i)].filter(Boolean).join(' · ')
+  const logo={type:'image',classes:['cv-logo'],attributes:{src:data.logo,alt:'',loading:'lazy','data-corner':'0'}}
+  if(!row){
+   const group=jobGroup()
+   row=group.append({classes:['cv-row'],resizable:true,components:[
+    {classes:['cv-studio'],resizable:true,components:[...(data.logo?[logo]:[]),T('h4',name,name),T('small',meta(0),meta(1))]},
+    T('p',get('body',0),get('body',1))
+   ]},{at:group.find('.cv-row')[0]?.index()??group.components().length})[0]
+   ;[row,...row.find('*')].forEach(enable)
+  }else{
+   if(!row.find('.cv-studio')[0])row.append({classes:['cv-studio']},{at:0})
+   const write=(tag,fr,en)=>{
+    const x=row.find(tag)[0]
+    if(!x){(tag==='p'?row:row.find('.cv-studio')[0]).append(T(tag,fr,en));return}
+    const n=directText(x)[0]
+    if(n)n.set('content',fr);else x.append({type:'textnode',content:fr})
+    x.addAttributes({'data-en-0':en})
+   }
+   write('h4',name,name);write('small',meta(0),meta(1));write('p',get('body',0),get('body',1))
+   const old=row.find('.cv-logo')[0]
+   if(!data.logo)old?.remove()
+   else if(old){old.set('src',data.logo);old.addAttributes({src:data.logo})}
+   else enable(row.find('.cv-studio')[0].append(logo,{at:0})[0])
+  }
+  row.find('small')[0].addAttributes({'data-role-0':String(get('role',0).length),'data-role-1':String(get('role',1).length)})
+  modal.close();jobRefresh(row);toast('Expérience enregistrée dans le brouillon.')
+ }
+ modal.showModal();studio.focus()
+}
+
 function drawTools(){
  const top=flyBody.scrollTop;flyBody.replaceChildren()
  const lists=toolLists(),repaint=()=>{renderToolLists(canvasDoc());editor.refresh();queueSave();drawTools()}
@@ -778,7 +932,8 @@ async function checkMailer(){
 const exportSite=window.exportHTML
 window.exportHTML=function(target){
  /* L'ancien moteur rajoute FormSubmit quand il ne trouve pas de formulaire : on l'enleve toujours. */
- const out=exportSite(target).replace(/<form\b[^>]*formsubmit[\s\S]*?<\/form>/gi,'')
+ const raw=exportSite(target)
+ const out=(raw.includes('class="cv-logo"')?raw.replace('</head>','<style>'+jobCSS+'</style></head>'):raw).replace(/<form\b[^>]*formsubmit[\s\S]*?<\/form>/gi,'')
  return mailReady?out:out.replace(/<form\b[^>]*class="ct-message"[\s\S]*?<\/form>/,'')
 }
 function addContactForm(){
