@@ -143,10 +143,10 @@ projectDialog.onclose=()=>{
 /* ---------- Panneaux de gauche ---------- */
 let openTab=null,insertAt=null,replacing=null,mediaKind='all',mediaTimer,items=[],mediaSig=''
 function putBack(){for(const id of ['layers-pane','texts-pane','template-list'])if(flyBody.contains($(id)))stash.append($(id));$('texts-pane').classList.add('hide')}
-function closeTab(){putBack();openTab=null;insertAt=null;replacing=null;fly.hidden=true;clearTimeout(mediaTimer);rail.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+function closeTab(){work.classList.remove("jobs-open");putBack();openTab=null;insertAt=null;replacing=null;fly.hidden=true;clearTimeout(mediaTimer);rail.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
 function toggleTab(id){if(openTab===id&&!insertAt&&!replacing)return closeTab();showTab(id)}
 function showTab(id){
- stopWriting(true);closePop();putBack();clearTimeout(mediaTimer);openTab=id;fly.hidden=false;flyBody.scrollTop=0;flyBody.replaceChildren();flyTitle.textContent=TABS[id][1]
+ stopWriting(true);closePop();putBack();clearTimeout(mediaTimer);openTab=id;work.classList.toggle('jobs-open',id==='jobs');fly.hidden=false;flyBody.scrollTop=0;flyBody.replaceChildren();flyTitle.textContent=TABS[id][1]
  rail.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))
  ;({add:drawAdd,pages:drawPages,media:drawMediaTab,texts:drawTexts,jobs:drawJobs,tools:drawTools,more:drawMore})[id]()
 }
@@ -627,6 +627,14 @@ const jobCSS=`
 `
 const jobStyle=make('style')
 jobStyle.textContent=`
+@media(min-width:761px){
+ .workspace.jobs-open .fc-fly{width:clamp(290px,26vw,340px);box-shadow:none}
+ .workspace.jobs-open .canvas-area{margin-left:clamp(290px,26vw,340px)}
+}
+@media(max-width:760px){
+ .workspace.jobs-open .fc-fly{top:auto;width:calc(100% - 76px);height:42%;box-shadow:none}
+ .workspace.jobs-open .canvas-area{margin-bottom:0;height:58%}
+}
 .fc-rail{overflow-y:auto;scrollbar-width:thin}
 .fc-rail [data-tab="jobs"]{font-size:11px;padding-inline:0;letter-spacing:-.4px}
 .fc-job{display:flex;align-items:center;gap:3px;padding:10px 0;border-bottom:1px solid var(--border)}
